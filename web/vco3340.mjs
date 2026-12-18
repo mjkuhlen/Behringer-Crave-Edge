@@ -42,6 +42,27 @@ const ramp = (s) => (s < 0 ? (s + 1) ** 3 / 6 : (1 - s) ** 3 / 6);
 // signed phase distance of p from a corner, wrapped to [-0.5, 0.5)
 const wrapD = (d) => d - Math.floor(d + 0.5);
 
+/** Gate -> attack/release amplitude envelope. Exact silence when the gate is off and the tail has decayed. */
+export class GateEnvelope {
+  constructor(sampleRate = 48000) {
+    this.sr = sampleRate;
+    this.attack = 0.003; this.release = 0.15; this.level = 0.25;
+    this.gate = 0; this.vel = 1; this.env = 0;
+  }
+  setGate(on, vel = 1) { this.gate = on ? 1 : 0; if (on) this.vel = vel; }
+  kill() { this.gate = 0; this.env = 0; }
+  process(buf, n) {
+    const aK = 1 - Math.exp(-1 / (Math.max(0.0005, this.attack) * this.sr));
+    const rK = 1 - Math.exp(-1 / (Math.max(0.003, this.release) * this.sr));
+    const target = this.gate * this.vel * this.level;
+    for (let i = 0; i < n; i++) {
+      this.env += (target - this.env) * (target > this.env ? aK : rK);
+      if (!this.gate && this.env < 1e-4) this.env = 0;
+      buf[i] *= this.env;
+    }
+  }
+}
+
 export class Cem3340Model {
   constructor(sampleRate = 48000, { seed = 1 } = {}) {
     this.sr = sampleRate;

@@ -838,6 +838,7 @@ function connectWS() {
       case "playhead": {
         const d = S.deviceMap[e.device];
         if (d) { d.playing = e.playing; updateChipPlaying(e.device, e.playing); }
+        if (!e.playing && e.device === S.connected) window.VCO?.release();
         if (e.device === S.connected || !e.device) {
           S.playing = e.playing;
           S.playhead = e.playing ? e.step : -1;
@@ -854,12 +855,12 @@ function connectWS() {
         }
         break;
       case "connected": syncFromState().catch(() => {}); monLine("connected: " + e.name, "sys"); break;
-      case "disconnected": syncFromState().catch(() => {}); monLine("disconnected: " + (e.device || ""), "sys"); break;
+      case "disconnected": window.VCO?.release(); syncFromState().catch(() => {}); monLine("disconnected: " + (e.device || ""), "sys"); break;
       case "log": monLine(`[${S.deviceMap[e.device]?.name || e.device || "?"}] ` + e.message, "sys"); break;
       case "hello": break;
     }
   };
-  ws.onclose = () => { status("websocket lost — reconnecting…", true); setTimeout(connectWS, 2000); };
+  ws.onclose = () => { window.VCO?.release(); status("websocket lost — reconnecting…", true); setTimeout(connectWS, 2000); };
 }
 
 /* ---------------- init ---------------- */

@@ -1,6 +1,6 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
-import { Cem3340Model, noteToVolts, voltsToHz, C2_HZ } from "../web/vco3340.mjs";
+import { Cem3340Model, GateEnvelope, noteToVolts, voltsToHz, C2_HZ } from "../web/vco3340.mjs";
 
 const SR = 48000;
 function render(params, seconds = 1, opts) {
@@ -123,6 +123,21 @@ test("glide smooths pitch changes", () => {
   const m = new Cem3340Model(SR); m.setParams({ glide: 100, volts: 0 }); m.curVolts = 0;
   m.setParams({ volts: 1 }); m.process(new Float32Array(256), 256);
   assert.ok(m.curVolts > 0 && m.curVolts < 0.5);
+});
+
+test("gate off means exact silence (no drone) and kill is immediate", () => {
+  const m = new Cem3340Model(SR), env = new GateEnvelope(SR);
+  const block = () => { const b = new Float32Array(128); m.process(b, 128); env.process(b, 128); return b; };
+  // never gated: silent from the first sample
+  assert.ok(block().every((v) => v === 0));
+  env.setGate(true, 1);
+  assert.ok(Array.from({ length: 20 }, block).some((b) => b.some((v) => Math.abs(v) > 0.01)), "audible while gated");
+  env.setGate(false);
+  let last; for (let i = 0; i < 1000; i++) last = block(); // ~2.7 s, well past the release tail
+  assert.ok(last.every((v) => v === 0), "decays to exact zero after release");
+  env.setGate(true, 1); block(); block(); env.kill();
+  assert.ok(block().every((v) => v === 0), "kill is immediate");
+  assert.ok(env.level <= 0.3, "safe default level");
 });
 
 test("output is finite across extreme settings", () => {

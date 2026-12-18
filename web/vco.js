@@ -61,8 +61,21 @@
     else V.node.port.postMessage({ type: "gate", on: false });
   }
 
+  // Hard stop: release every note, silence the worklet, suspend the audio context.
+  function panic(reason) {
+    V.held = [];
+    if (V.node) V.node.port.postMessage({ type: "kill" });
+    if (V.ctx && V.ctx.state === "running") V.ctx.suspend().catch(() => {});
+    const b = $("vco-power");
+    if (b) { b.textContent = "▶ Audio on"; b.classList.remove("active"); }
+    const s = $("vco-status"); if (s) s.textContent = reason || "audio off";
+    const n = $("vco-note"); if (n) n.textContent = "";
+  }
+
   // Called by app.js
   window.VCO = {
+    panic,
+    release() { V.held = []; if (V.node) V.node.port.postMessage({ type: "gate", on: false }); },
     // on-screen / computer keys: only sound locally when the device path isn't feeding us
     key(on, n, vel) {
       if (V.follow && S.connected) return; // the midi_out echo will drive it
@@ -101,10 +114,20 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     $("vco-power").addEventListener("click", toggle);
+    $("vco-mute").addEventListener("click", () => panic("muted — audio off"));
+    // never leave sound running when the user leaves
+    document.addEventListener("visibilitychange", () => { if (document.hidden) panic("audio off (page hidden)"); });
+    window.addEventListener("pagehide", () => panic());
+    window.addEventListener("beforeunload", () => panic());
+    window.addEventListener("blur", () => { V.held = []; if (V.node) V.node.port.postMessage({ type: "gate", on: false }); });
+    window.addEventListener("mouseup", () => { if (V.testDown) { V.testDown = false; noteOff(48); } });
+    document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+      if (t.dataset.tab !== "vco") panic("audio off (left VCO tab)");
+    }));
     for (const k of SLIDERS) $("vco-" + k).addEventListener("input", push);
     for (const k of CHECKS) $("vco-" + k).addEventListener("change", push);
     $("vco-follow").addEventListener("change", () => { V.follow = $("vco-follow").checked; });
-    $("vco-test").addEventListener("mousedown", () => noteOn(48, 100));
+    $("vco-test").addEventListener("mousedown", () => { V.testDown = true; noteOn(48, 100); });
     $("vco-test").addEventListener("mouseup", () => noteOff(48));
     $("vco-test").addEventListener("mouseleave", () => noteOff(48));
     push();

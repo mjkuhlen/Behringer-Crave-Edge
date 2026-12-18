@@ -202,6 +202,7 @@
 <section id="tab-vco" class="tab-panel">
   <div class="pattern-bar">
     <button id="vco-power" class="play">▶ Audio on</button>
+    <button id="vco-mute" class="stop">■ STOP / MUTE</button>
     <button id="vco-test">Hold: test tone (C3)</button>
     <label class="toggle"><input id="vco-follow" type="checkbox" checked> follow connected device (sequencer, song, live keys)</label>
     <span id="vco-status" class="hint">audio off</span>
@@ -241,7 +242,7 @@
       <label>Drift ct <input id="vco-driftCents" type="range" min="0" max="15" step="0.5" value="3"><output id="vco-driftCents-val">3</output></label>
     </fieldset>
     <fieldset><legend>Level / gate</legend>
-      <label>Level <input id="vco-level" type="range" min="0" max="1" step="0.01" value="0.7"><output id="vco-level-val">0.7</output></label>
+      <label>Level <input id="vco-level" type="range" min="0" max="0.6" step="0.01" value="0.25"><output id="vco-level-val">0.25</output></label>
       <label>Attack ms <input id="vco-attack" type="range" min="1" max="500" step="1" value="3"><output id="vco-attack-val">3</output></label>
       <label>Release ms <input id="vco-release" type="range" min="5" max="2000" step="5" value="150"><output id="vco-release-val">150</output></label>
     </fieldset>

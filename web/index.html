@@ -15,6 +15,13 @@
     <button id="btn-refresh-devices" title="Rescan ALSA ports">⟳</button>
     <span id="conn-status" class="status off">disconnected</span>
   </div>
+  <div class="audio-bar" title="VCO model audio (browser). Starts only when you click.">
+    <span id="vco-led" class="led"></span>
+    <button id="vco-power" class="play">▶ Audio on</button>
+    <button id="vco-mute" class="stop" title="Release all notes and mute">■ Stop</button>
+    <label>Vol <input id="vco-level" type="range" min="0" max="0.6" step="0.01" value="0.25"><output id="vco-level-val">0.25</output></label>
+    <span id="vco-status" class="hint">audio off</span>
+  </div>
   <div class="transport">
     <button id="btn-play" class="play">▶</button>
     <button id="btn-stop" class="stop">■</button>
@@ -31,6 +38,7 @@
   <button class="tab" data-tab="song">Song</button>
   <button class="tab" data-tab="patch">Patch Notebook</button>
   <button class="tab" data-tab="modulation">Modulation</button>
+  <button class="tab" data-tab="vco">VCO Model</button>
   <button class="tab" data-tab="live">Live Keys</button>
   <button class="tab" data-tab="monitor">MIDI Monitor</button>
   <button class="tab" data-tab="help">Help</button>
@@ -197,6 +205,54 @@
   pressure also work directly without patching. MIDI channel follows Device Settings.</p>
   <div id="mod-slots" class="mod-slots"></div>
 </section>
+<!-- ================= VCO MODEL ================= -->
+<section id="tab-vco" class="tab-panel">
+  <div class="pattern-bar">
+    <button id="vco-test">Hold: test tone (C3)</button>
+    <label class="toggle"><input id="vco-follow" type="checkbox" checked> follow connected device (sequencer, song, live keys)</label>
+    <span id="vco-note" class="hint"></span>
+  </div>
+  <p class="hint"><strong>Digital model — not the real chip.</strong> An approximation of a CEM3340-style VCO
+  (the oscillator family in the Crave), running in your browser via Web Audio. Switch it on with
+  <strong>Audio on</strong> in the header (works from any page; it keeps sounding when you change tabs, and
+  <strong>Stop</strong> mutes it). It follows the notes sent
+  to the connected device (or the built-in simulator), so the sequencer, songs and Live Keys can drive it.
+  It is not a circuit-level emulation and does not claim exact analog behaviour. Model assumption: 0&nbsp;V = C2.</p>
+  <canvas id="vco-scope" class="vco-scope" width="640" height="120"></canvas>
+  <div class="vco-grid">
+    <fieldset><legend>Waveforms (band-limited)</legend>
+      <label>Saw <input id="vco-wSaw" type="range" min="0" max="1" step="0.01" value="1"><output id="vco-wSaw-val">1</output></label>
+      <label>Triangle <input id="vco-wTri" type="range" min="0" max="1" step="0.01" value="0"><output id="vco-wTri-val">0</output></label>
+      <label>Pulse <input id="vco-wPulse" type="range" min="0" max="1" step="0.01" value="0"><output id="vco-wPulse-val">0</output></label>
+    </fieldset>
+    <fieldset><legend>Pulse width</legend>
+      <label>Width <input id="vco-pw" type="range" min="0.03" max="0.97" step="0.01" value="0.5"><output id="vco-pw-val">0.5</output></label>
+      <label>PWM depth <input id="vco-pwmDepth" type="range" min="0" max="1" step="0.01" value="0"><output id="vco-pwmDepth-val">0</output></label>
+      <label>PWM rate Hz <input id="vco-pwmRate" type="range" min="0.1" max="10" step="0.1" value="0.8"><output id="vco-pwmRate-val">0.8</output></label>
+    </fieldset>
+    <fieldset><legend>Pitch (1 V/oct)</legend>
+      <label>Coarse st <input id="vco-coarse" type="range" min="-24" max="24" step="1" value="0"><output id="vco-coarse-val">0</output></label>
+      <label>Fine ct <input id="vco-fine" type="range" min="-100" max="100" step="1" value="0"><output id="vco-fine-val">0</output></label>
+      <label>Glide ms <input id="vco-glide" type="range" min="0" max="500" step="5" value="0"><output id="vco-glide-val">0</output></label>
+    </fieldset>
+    <fieldset><legend>Linear FM</legend>
+      <label>Depth <input id="vco-fmDepth" type="range" min="0" max="2" step="0.01" value="0"><output id="vco-fmDepth-val">0</output></label>
+      <label>Mod ratio <input id="vco-fmRatio" type="range" min="0.25" max="8" step="0.25" value="1"><output id="vco-fmRatio-val">1</output></label>
+    </fieldset>
+    <fieldset><legend>Hard sync</legend>
+      <label class="toggle"><input id="vco-sync" type="checkbox"> sync on</label>
+      <label>Slave ratio <input id="vco-syncRatio" type="range" min="1" max="8" step="0.01" value="2"><output id="vco-syncRatio-val">2</output></label>
+    </fieldset>
+    <fieldset><legend>Analog-style imperfection</legend>
+      <label class="toggle"><input id="vco-analog" type="checkbox"> drift + tracking error</label>
+      <label>Drift ct <input id="vco-driftCents" type="range" min="0" max="15" step="0.5" value="3"><output id="vco-driftCents-val">3</output></label>
+    </fieldset>
+    <fieldset><legend>Envelope</legend>
+      <label>Attack ms <input id="vco-attack" type="range" min="1" max="500" step="1" value="3"><output id="vco-attack-val">3</output></label>
+      <label>Release ms <input id="vco-release" type="range" min="5" max="2000" step="5" value="150"><output id="vco-release-val">150</output></label>
+    </fieldset>
+  </div>
+</section>
 <!-- ================= LIVE ================= -->
 <section id="tab-live" class="tab-panel">
   <div class="live-bar">
@@ -291,6 +347,7 @@
   </div>
 </div>
 
+<script src="vco.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

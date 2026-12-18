@@ -551,6 +551,7 @@ async function liveOn(n, btn) {
   if (S.pressed.has(n)) return;
   S.pressed.add(n);
   if (btn) btn.classList.add("down");
+  window.VCO?.key(true, n, S.liveVel);
   try { await api("/api/note", "POST", { note: n, velocity: S.liveVel, on: true }); }
   catch (e) { status(e.message, true); }
 }
@@ -558,6 +559,7 @@ async function liveOff(n, btn) {
   if (!S.pressed.has(n)) return;
   S.pressed.delete(n);
   if (btn) btn.classList.remove("down");
+  window.VCO?.key(false, n, 0);
   try { await api("/api/note", "POST", { note: n, velocity: 0, on: false }); }
   catch (e) { /* device may be gone */ }
 }
@@ -832,10 +834,11 @@ function connectWS() {
     let e; try { e = JSON.parse(m.data); } catch { return; }
     switch (e.type) {
       case "midi_in": monLine(`IN  [${S.deviceMap[e.device]?.name || e.device || "?"}] ` + e.hex, e.hex.startsWith("F0") ? "in sys" : "in"); break;
-      case "midi_out": monLine(`OUT [${S.deviceMap[e.device]?.name || e.device || "?"}] ` + e.hex, e.hex.startsWith("F0") ? "out sys" : "out"); break;
+      case "midi_out": window.VCO?.midiOut(e.device, e.hex); monLine(`OUT [${S.deviceMap[e.device]?.name || e.device || "?"}] ` + e.hex, e.hex.startsWith("F0") ? "out sys" : "out"); break;
       case "playhead": {
         const d = S.deviceMap[e.device];
         if (d) { d.playing = e.playing; updateChipPlaying(e.device, e.playing); }
+        if (!e.playing && e.device === S.connected) window.VCO?.release();
         if (e.device === S.connected || !e.device) {
           S.playing = e.playing;
           S.playhead = e.playing ? e.step : -1;
@@ -852,12 +855,12 @@ function connectWS() {
         }
         break;
       case "connected": syncFromState().catch(() => {}); monLine("connected: " + e.name, "sys"); break;
-      case "disconnected": syncFromState().catch(() => {}); monLine("disconnected: " + (e.device || ""), "sys"); break;
+      case "disconnected": window.VCO?.release(); syncFromState().catch(() => {}); monLine("disconnected: " + (e.device || ""), "sys"); break;
       case "log": monLine(`[${S.deviceMap[e.device]?.name || e.device || "?"}] ` + e.message, "sys"); break;
       case "hello": break;
     }
   };
-  ws.onclose = () => { status("websocket lost — reconnecting…", true); setTimeout(connectWS, 2000); };
+  ws.onclose = () => { window.VCO?.release(); status("websocket lost — reconnecting…", true); setTimeout(connectWS, 2000); };
 }
 
 /* ---------------- init ---------------- */

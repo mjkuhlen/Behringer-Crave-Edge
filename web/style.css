@@ -187,3 +187,22 @@ footer { padding: 8px 16px; color: var(--muted); font-size: 11px; border-top: 1p
 .library-maintenance { margin: -4px 0 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
 .library-maintenance summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 8px 12px; }
 .library-maintenance-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 8px 12px 12px; border-top: 1px solid var(--border); }
+
+/* VCO model tab */
+.vco-scope { width: 100%; max-width: 640px; height: 120px; background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; display: block; margin: 8px 0; }
+.vco-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.vco-grid fieldset { border: 1px solid var(--border); border-radius: 6px; display: flex; flex-direction: column; gap: 6px; }
+.vco-grid legend { color: var(--accent); font-size: 12px; }
+.vco-grid label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.vco-grid label input[type=range] { flex: 1; }
+.vco-grid output { min-width: 34px; text-align: right; color: var(--text); }
+#vco-power.active { background: var(--green); color: #04150a; }
+
+/* global audio controls (header) */
+.audio-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.audio-bar label { display: flex; align-items: center; gap: 6px; }
+.audio-bar input[type=range] { width: 80px; }
+.audio-bar output { min-width: 30px; color: var(--text); }
+.audio-bar .led { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.audio-bar .led.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.audio-bar button.active { background: var(--green); color: #04150a; }

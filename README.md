@@ -45,6 +45,7 @@ No `--privileged`, no host networking needed.
 | Librarian | Save/load/import/export patterns as JSON; raw device SysEx preserved with dumps; songs stored separately |
 | Device settings | Crave: clock source/type/edge, ASSIGN mode (16 options), accent threshold, pitch bend range, seq auto-play, MIDI clock out | Dump/restore | `0x77` get / `0x78` set sequencer data, bank 1–8 × pattern 1–8 |
 | Live keys | 13-key keyboard (mouse + computer keys a–k), octave shift, velocity |
+| VCO Model | **Digital model of a CEM3340-style VCO** (the oscillator family in the Crave), run in the browser with Web Audio / AudioWorklet — no audio device needed in the container. Band-limited saw / triangle / pulse with PWM, exponential 1 V/oct pitch (coarse/fine/glide), linear FM, hard sync, and optional analog-style drift + tracking error. Follows notes sent to the connected device (sequencer, songs, Live Keys, simulator). Audio is opt-in: a header **Audio on / Stop / Vol** control (visible on every page) starts it with a click, it keeps playing across tabs, is silent whenever no note is held, and mutes on page hide/unload. An approximation, **not** a circuit-level emulation or a claim of exact analog behaviour |
 | MIDI monitor | Every IN/OUT message incl. SysEx, over WebSocket |
 | Raw SysEx | Send arbitrary frames; identity request + globals request buttons |
 
@@ -177,6 +178,9 @@ docker run --rm -v "$PWD:/build" -w /build \
 
 # end-to-end smoke test against the simulator (23 checks)
 python3 scripts/smoke_test.py
+
+# VCO model DSP tests (Node 18+; no dependencies)
+node --test tests
 
 # run without Docker (needs rust + libasound2-dev)
 cargo run -- --port 8090 --data-dir ./data --web-dir ./web
